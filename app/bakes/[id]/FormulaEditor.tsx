@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type WheelEvent } from "react";
+import { formulaHydration, waterShare } from "@/app/hydration";
 import { saveFormula } from "./formula-actions";
 import { compileFormulaNotes, FORMULA_NOTES_EVENT } from "./process-notes";
 import { roundGrams, toGrams, unitsByKind } from "./units";
@@ -66,9 +67,11 @@ export default function FormulaEditor({ bakeId, initialIngredients, defaultOpen 
   const [status, setStatus] = useState<"saved" | "pending" | "saving" | "error">("saved"); const [error, setError] = useState("");
   const formRef = useRef<HTMLFormElement>(null); const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null); const firstRender = useRef(true); const selectInUseRef = useRef(false);
 
-  const totalFlour = useMemo(() => roundGrams(rows.filter((row) => row.type === "flour").reduce((sum, row) => sum + rowGrams(row), 0)), [rows]);
-  const waterGrams = useMemo(() => roundGrams(rows.filter((row) => row.type === "water").reduce((sum, row) => sum + rowGrams(row), 0)), [rows]);
-  const hydration = totalFlour > 0 ? (waterGrams / totalFlour) * 100 : 0;
+  const formula = useMemo(() => formulaHydration(rows.map((row) => ({ ingredient_type: row.type, name: resolvedName(row), grams: roundGrams(rowGrams(row)) }))), [rows]);
+  const totalFlour = roundGrams(formula.totalFlour);
+  const waterGrams = roundGrams(formula.water);
+  const liquidWaterGrams = roundGrams(formula.liquidWater);
+  const hydration = formula.hydration;
 
   function clearSaveTimer() { if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; } }
   async function saveNow() {
@@ -104,12 +107,14 @@ export default function FormulaEditor({ bakeId, initialIngredients, defaultOpen 
 
   function amountField(row: Row) {
     const grams = roundGrams(rowGrams(row));
+    const share = row.type === "other" ? waterShare({ ingredient_type: row.type, name: resolvedName(row) }) : 0;
     return <div className="min-w-0">
       <div className="grid grid-cols-[minmax(0,1fr)_4.75rem] gap-2">
         <input name="ing_amount" type="number" min="0" step="any" inputMode="decimal" aria-label={`${resolvedName(row) || "Ingredient"} amount`} value={row.amount} onChange={(e) => update(row.id, { amount: e.target.value })} onWheel={preventWheelChange} className={field} />
         <select name="ing_unit" aria-label="Unit" value={row.unit} {...selectEvents} onChange={(e) => { update(row.id, { unit: e.target.value }); selectInUseRef.current = false; }} className="min-h-12 w-full min-w-0 rounded-xl border border-stone-300 bg-white px-1.5 text-sm font-medium">{unitsByKind[row.type].map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select>
       </div>
       {row.unit !== "g" && grams > 0 ? <div className="mt-1 text-xs text-stone-500">≈ {grams}g</div> : null}
+      {share > 0 && grams > 0 ? <div className="mt-1 text-xs text-stone-500">Adds {roundGrams(grams * share)}g water ({Math.round(share * 100)}%)</div> : null}
     </div>;
   }
 
@@ -128,7 +133,7 @@ export default function FormulaEditor({ bakeId, initialIngredients, defaultOpen 
   return <section className="mb-6 rounded-3xl border border-stone-200 bg-white shadow-sm">
     <button type="button" onClick={() => setOpen((value) => !value)} className="flex w-full items-center justify-between p-5 text-left"><div><h2 className="text-lg font-semibold">Formula</h2><p className="mt-1 text-sm text-stone-500">{totalFlour}g flour · {hydration.toFixed(1)}% hydration{otherRows.length ? ` · +${otherRows.length} other` : ""}</p></div><span className="text-xl text-stone-400">{open ? "−" : "+"}</span></button>
     <form ref={formRef} onSubmit={(e) => e.preventDefault()} className={open ? "border-t border-stone-100 p-5" : "hidden"}>
-      <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-stone-50 px-4 py-3"><div><div className="text-xs font-semibold uppercase tracking-wide text-stone-500">Live hydration</div><div className="mt-1 text-2xl font-semibold text-stone-900">{hydration.toFixed(1)}%</div><div className="text-xs text-stone-500">{waterGrams}g water ÷ {totalFlour}g flour</div></div><span className={`text-right text-xs font-semibold ${status === "error" ? "text-red-700" : "text-stone-500"}`}>{status === "saving" ? "Saving…" : status === "pending" ? "Changes pending…" : status === "error" ? `Not saved: ${error}` : "✓ Saved"}</span></div>
+      <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-stone-50 px-4 py-3"><div><div className="text-xs font-semibold uppercase tracking-wide text-stone-500">Live hydration</div><div className="mt-1 text-2xl font-semibold text-stone-900">{hydration.toFixed(1)}%</div><div className="text-xs text-stone-500">{liquidWaterGrams > 0 ? `(${waterGrams}g water + ${liquidWaterGrams}g from other liquids)` : `${waterGrams}g water`} ÷ {totalFlour}g flour</div></div><span className={`text-right text-xs font-semibold ${status === "error" ? "text-red-700" : "text-stone-500"}`}>{status === "saving" ? "Saving…" : status === "pending" ? "Changes pending…" : status === "error" ? `Not saved: ${error}` : "✓ Saved"}</span></div>
 
       <div className="space-y-4">{flourRows.map((row, index) => <div key={row.id} className="rounded-2xl bg-stone-50 p-4">
         {hiddenFields(row)}
@@ -153,7 +158,7 @@ export default function FormulaEditor({ bakeId, initialIngredients, defaultOpen 
           <option value="">+ Add other ingredient…</option>
           {otherOptions.map((option) => <option key={option} value={option}>{option === "Other" ? "Something else…" : option}</option>)}
         </select>
-        <p className="mt-2 text-xs text-stone-500">Volume measures (cups, tbsp, tsp) are converted to grams with typical densities for known ingredients. Other ingredients don&apos;t count toward hydration.</p>
+        <p className="mt-2 text-xs text-stone-500">Volume measures (cups, tbsp, tsp) are converted to grams with typical densities for known ingredients. Hydration includes the water in liquids such as milk (about 87% water), eggs, and honey. Butter, oil, and dry ingredients don&apos;t count.</p>
       </div>
     </form>
   </section>;

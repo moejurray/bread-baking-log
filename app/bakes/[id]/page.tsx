@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { cloneBake } from "@/app/clone-actions";
 import HelpButton from "@/app/HelpButton";
+import { formulaHydration } from "@/app/hydration";
 import ProcessForm from "./ProcessForm";
 import EvaluationForm from "./EvaluationForm";
 import PhotosSection from "./PhotosSection";
@@ -81,9 +82,7 @@ export default async function BakePage({ params, searchParams }: { params: Promi
 
   const ingredients = ((bake.ingredients ?? []) as Ingredient[]).sort((a, b) => a.sort_order - b.sort_order);
   const flours = ingredients.filter((item) => item.ingredient_type === "flour");
-  const totalFlour = flours.reduce((sum, item) => sum + Number(item.grams), 0);
-  const water = ingredients.filter((item) => item.ingredient_type === "water").reduce((sum, item) => sum + Number(item.grams), 0);
-  const hydration = totalFlour ? (water / totalFlour) * 100 : 0;
+  const { totalFlour, hydration } = formulaHydration(ingredients);
   const allSteps = ((bake.process_steps ?? []) as ProcessStep[]).sort((a, b) => a.sort_order - b.sort_order);
   const steps = allSteps.filter((step) => step.sort_order < 1000);
   const cooling = allSteps.filter((step) => step.sort_order >= 1000);
