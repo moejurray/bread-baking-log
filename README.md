@@ -21,7 +21,7 @@ You can:
 - Add other ingredients such as milk, butter, eggs, sugar, or anything custom
 - Enter amounts in grams or imperial/volume measures (oz, lb, cups, tbsp, tsp, fl oz); everything is converted to grams for hydration
 - Add notes to individual formula ingredients
-- See hydration calculated automatically
+- See hydration calculated automatically, including the water in liquids such as milk (about 87% water), eggs, and honey
 - Build, reorder, add, and remove process steps
 - Record baking and cooling stages
 - Evaluate crumb, structure, rise, crust, flavor, and overall result

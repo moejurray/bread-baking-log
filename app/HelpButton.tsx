@@ -47,7 +47,7 @@ export default function HelpButton() {
                 <h3 className="font-semibold text-stone-900">Typical bake workflow</h3>
                 <ol className="mt-2 space-y-2 pl-5 list-decimal">
                   <li><strong>New Bake:</strong> name the recipe, date it, and enter the formula.</li>
-                  <li><strong>Formula:</strong> record flour, water, salt, and yeast. Hydration is calculated automatically.</li>
+                  <li><strong>Formula:</strong> record flour, water, salt, yeast, and any other ingredients. Hydration is calculated automatically and includes the water in liquids such as milk and eggs.</li>
                   <li><strong>Process:</strong> record mixing, kneading, proofing, shaping, or add your own steps. Reorder steps when needed.</li>
                   <li><strong>Baking:</strong> record each oven stage, temperature, time, and lid on/off.</li>
                   <li><strong>Cooling:</strong> record time in the Dutch oven and on the rack.</li>

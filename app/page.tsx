@@ -6,6 +6,7 @@ import { cloneBake } from "./clone-actions";
 import { deleteBake } from "./delete-actions";
 import DeleteBakeButton from "./DeleteBakeButton";
 import HelpButton from "./HelpButton";
+import { formulaHydration } from "./hydration";
 
 type Ingredient = { ingredient_type: string; name: string; grams: number };
 type Bake = { id: string; name: string; experiment_name: string | null; bake_date: string; ingredients: Ingredient[] };
@@ -13,9 +14,7 @@ type PhotoRow = { bake_id: string; storage_path: string; caption: string | null;
 
 function bakeMath(ingredients: Ingredient[]) {
   const flours = ingredients.filter((item) => item.ingredient_type === "flour");
-  const totalFlour = flours.reduce((sum, item) => sum + Number(item.grams), 0);
-  const water = ingredients.filter((item) => item.ingredient_type === "water").reduce((sum, item) => sum + Number(item.grams), 0);
-  const hydration = totalFlour > 0 ? (water / totalFlour) * 100 : 0;
+  const { totalFlour, hydration } = formulaHydration(ingredients);
   return { flours, totalFlour, hydration };
 }
 
