@@ -5,6 +5,7 @@ import { signOut } from "./login/actions";
 import { cloneBake } from "./clone-actions";
 import { deleteBake } from "./delete-actions";
 import DeleteBakeButton from "./DeleteBakeButton";
+import BakeTitle from "./BakeTitle";
 import HelpButton from "./HelpButton";
 import { formulaHydration } from "./hydration";
 
@@ -87,10 +88,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
             const thumbnail = thumbnailByBake.get(bake.id);
             return (
               <article key={bake.id} className="rounded-3xl border border-stone-200 bg-white p-5 shadow-sm transition hover:border-stone-300">
-                <Link href={`/bakes/${bake.id}`} className="block">
+                <div className="relative">
+                  {/* Covers the card so a tap anywhere opens the bake; the title editor sits above it. */}
+                  <Link href={`/bakes/${bake.id}`} aria-label={`Open ${bake.name}`} className="absolute inset-0 rounded-xl" />
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0 flex-1">
-                      <h2 className="text-xl font-semibold text-stone-900">{bake.name}</h2>
+                      <BakeTitle bakeId={bake.id} name={bake.name} variant="card" />
                       {bake.experiment_name ? <p className="mt-1 text-sm font-medium text-stone-700">{bake.experiment_name}</p> : null}
                       <p className="mt-1 text-sm text-stone-500">{new Date(`${bake.bake_date}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</p>
                     </div>
@@ -103,7 +106,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
                     </div>
                     {thumbnail ? <img src={thumbnail.signedUrl} alt={thumbnail.caption || "Finished bread loaf thumbnail"} className="h-28 w-28 rounded-2xl border border-stone-200 object-cover shadow-sm" /> : null}
                   </div>
-                </Link>
+                </div>
                 <div className="mt-4 flex gap-3 border-t border-stone-100 pt-4">
                   <form action={cloneBake.bind(null, bake.id)} className="flex-[2]">
                     <button type="submit" className="min-h-11 w-full rounded-xl border border-stone-300 bg-stone-50 px-4 text-sm font-semibold text-stone-700">Clone This</button>

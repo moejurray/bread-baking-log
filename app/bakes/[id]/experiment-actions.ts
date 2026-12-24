@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
 export async function saveBakeName(bakeId: string, bakeName: string) {
@@ -16,6 +17,9 @@ export async function saveBakeName(bakeId: string, bakeName: string) {
     .eq("id", bakeId);
 
   if (error) return { ok: false, error: error.message };
+  // The list, delete prompt and share card all show the title.
+  revalidatePath("/");
+  revalidatePath(`/bakes/${bakeId}`);
   return { ok: true, error: null };
 }
 

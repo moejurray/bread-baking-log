@@ -10,7 +10,7 @@ import PhotosSection from "./PhotosSection";
 import ShareBake from "./ShareBake";
 import FormulaEditor from "./FormulaEditor";
 import ExperimentNameEditor from "./ExperimentNameEditor";
-import BakeNameEditor from "./BakeNameEditor";
+import BakeTitle from "@/app/BakeTitle";
 import { cleanBakingNote, compileFormulaNotes, compileProcessNotes } from "./process-notes";
 
 type Ingredient = { ingredient_type: string; name: string; grams: number; sort_order: number; amount?: number | null; unit?: string | null; note?: string | null };
@@ -101,7 +101,7 @@ export default async function BakePage({ params, searchParams }: { params: Promi
         <p className="mb-2 text-sm font-semibold uppercase tracking-[0.18em] text-stone-500">Bake</p>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
-            {editTitle === "1" ? <BakeNameEditor bakeId={id} initialValue={bake.name} /> : <h1 className="text-3xl font-semibold tracking-tight text-stone-900">{bake.name}</h1>}
+            <BakeTitle bakeId={id} name={bake.name} variant="page" defaultEditing={editTitle === "1"} />
             <ExperimentNameEditor bakeId={id} initialValue={bake.experiment_name ?? null} />
             <p className="mt-2 text-sm text-stone-500">{new Date(`${bake.bake_date}T12:00:00`).toLocaleDateString()}</p>
           </div>

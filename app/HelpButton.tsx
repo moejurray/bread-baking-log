@@ -65,6 +65,7 @@ export default function HelpButton() {
               <div>
                 <h3 className="font-semibold text-stone-900">Saving & editing</h3>
                 <p className="mt-2">Most changes autosave. Watch for <strong>✓ Saved</strong> before leaving the page. Formula, Process, Baking, Cooling, Evaluation, notes, captions, and experiment names can all be edited later.</p>
+                <p className="mt-2">To rename a bake, tap the pencil next to its title on the Bakes home page or on the bake itself.</p>
               </div>
 
               <div>
